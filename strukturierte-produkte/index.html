@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>So geht Geldanlegen – Strukturierte Produkte — Erwin W. Heri</title>
+
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -175,6 +176,36 @@
     .toc-entry.sub .toc-name { font-size: 13px; color: var(--grey-500); }
     .toc-no { font-family: var(--sans); font-size: 11px; color: var(--brand); }
     .toc-compact .toc-entry.sub { display: none; }
+    .toc-entry.locked { cursor: default; }
+    .toc-entry.locked .toc-name, .toc-entry.locked .toc-season { color: var(--grey-300) !important; }
+    .toc-lock { font-size: 11px; opacity: 0.45; }
+
+    /* ── SCHLUSSSEITE LESEPROBE ──────────────────────────── */
+    .page.promo {
+      background: linear-gradient(150deg, var(--blue-dark) 0%, var(--blue-mid) 60%, var(--blue-light) 100%);
+      color: #fff; justify-content: center; align-items: center; text-align: center; padding: 28px 40px;
+    }
+    .promo-inner { max-width: 520px; display: flex; flex-direction: column; align-items: center; }
+    .promo-cover { height: min(26vh, 230px); width: auto; border-radius: 10px; box-shadow: 0 14px 40px rgba(0,0,0,0.35); margin-bottom: 26px; }
+    .promo-kicker { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: var(--brand); padding: 4px 10px; border-radius: 4px; margin-bottom: 16px; }
+    .promo-title { font-family: var(--sans); font-size: 24px; font-weight: 700; line-height: 1.25; margin-bottom: 12px; }
+    .promo-text { font-size: 15px; line-height: 1.6; opacity: 0.92; margin-bottom: 18px; }
+    .promo-facts { font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.04em; opacity: 0.85; margin-bottom: 20px; }
+    .promo-prices { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    .price { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; padding: 10px 18px; min-width: 150px; }
+    .price b { display: block; font-family: var(--sans); font-size: 22px; }
+    .price span { font-family: var(--sans); font-size: 12px; opacity: 0.85; }
+    .promo-cta { display: inline-block; background: var(--brand); color: #fff; text-decoration: none; font-family: var(--sans); font-weight: 700; font-size: 15px; padding: 13px 26px; border-radius: 10px; box-shadow: 0 6px 18px rgba(253,79,87,0.45); }
+    .promo-cta:hover { background: var(--brand-dark); }
+    @media (max-height: 720px) { .promo-cover { height: 18vh; margin-bottom: 14px; } .promo-text { margin-bottom: 12px; } .promo-facts { margin-bottom: 12px; } .promo-prices { margin-bottom: 16px; } .promo-title { font-size: 20px; } }
+    @media (max-width: 600px) {
+      .page.promo { padding: 22px 18px; }
+      .promo-cover { height: 20vh; margin-bottom: 14px; }
+      .promo-title { font-size: 20px; }
+      .promo-text { font-size: 14px; margin-bottom: 14px; }
+      .price { min-width: 120px; padding: 8px 12px; }
+      .price b { font-size: 19px; }
+    }
 
     /* ── FUSSNOTE ────────────────────────────────────────── */
     .page-footnote {
@@ -326,6 +357,8 @@ const VIDEOS = {
  }
 };
 const FOOTNOTE = "Der Anteil strukturierter Produkte in den Kundendepots der Banken in der Schweiz und in Liechtenstein lag gemäss dem Marktreport der Strukturierten Produkte der SIX von Herbst 2025 bei rund 3.2%";
+const TOC_ALL = [{"k": "ch", "label": "Prolog", "title": "Worum es geht"}, {"k": "ch", "label": "Staffel 1", "title": "Januar 1991 – wie alles begann"}, {"k": "sub", "label": null, "title": "Fünf Jahre GROI"}, {"k": "ch", "label": "Staffel 2", "title": "Wie man einen GROI baut"}, {"k": "sub", "label": null, "title": "Der Zins macht die Musik"}, {"k": "sub", "label": null, "title": "Fragen aus dem Forum"}, {"k": "ch", "label": "Staffel 3", "title": "Das Kleingedruckte wird gross – das Emittentenrisiko"}, {"k": "ch", "label": "Staffel 4", "title": "Die Produkte werden erwachsen"}, {"k": "sub", "label": null, "title": "2010: Kapitalschutz zu 92 Prozent"}, {"k": "sub", "label": null, "title": "2022: Die Zinsen kommen zurück"}, {"k": "ch", "label": "Staffel 5", "title": "Die Landkarte"}, {"k": "ch", "label": "Staffel 6", "title": "Der Rollenwechsel – vom Anleger zum Versicherer"}, {"k": "sub", "label": null, "title": "Der Barrier Reverse Convertible – drei Bausteine"}, {"k": "sub", "label": null, "title": "Zwei Fälle aus der Praxis"}, {"k": "ch", "label": "Epilog", "title": "Was bleibt?"}];
+const PROMO = null;
 
 const stage = document.getElementById('stage');
 const cover = document.getElementById('page-cover');
@@ -465,15 +498,13 @@ function paginate() {
   const toc = pages.find(p => p.id === 'page-toc');
   const tb = toc.querySelector('.page-body');
   let h = '<h1 class="plain">Inhalt</h1>';
-  BLOCKS.forEach(b => {
-    if (b.k === 'ch' && b.label !== 'Vorwort') {
-      const n = marks[b.label];
-      h += `<div class="toc-entry ch" data-go="${n}"><span class="toc-name"><span class="toc-season">${b.label}</span>${b.title}</span><span class="toc-no">${n}</span></div>`;
-    }
-    if (b.k === 'sub') {
-      const n = marks['sub:' + b.title];
-      h += `<div class="toc-entry sub" data-go="${n}"><span class="toc-name">${b.title}</span><span class="toc-no">${n}</span></div>`;
-    }
+  const lock = '<span class="toc-lock" aria-label="nicht in der Leseprobe">&#128274;</span>';
+  TOC_ALL.forEach(b => {
+    const key = b.k === 'ch' ? b.label : 'sub:' + b.title, n = marks[key], has = n != null;
+    const attr = has ? `data-go="${n}"` : 'data-locked="1"';
+    const no = has ? `<span class="toc-no">${n}</span>` : lock;
+    if (b.k === 'ch') h += `<div class="toc-entry ch${has ? '' : ' locked'}" ${attr}><span class="toc-name"><span class="toc-season">${b.label}</span>${b.title}</span>${no}</div>`;
+    else h += `<div class="toc-entry sub${has ? '' : ' locked'}" ${attr}><span class="toc-name">${b.title}</span>${no}</div>`;
   });
   tb.innerHTML = h;
   tb.querySelectorAll('[data-go]').forEach(e => e.addEventListener('click', () => goToPage(+e.dataset.go)));
@@ -481,6 +512,10 @@ function paginate() {
   if (tb.scrollHeight > tb.clientHeight + 1) tb.classList.add('toc-compact');
   toc.classList.remove('measure');
 
+  if (PROMO) {
+    const pr = mk('div', 'page promo', PROMO); pr.dataset.chapter = 'Weiterlesen'; pr._anchor = BLOCKS.length;
+    stage.appendChild(pr); pages.push(pr);
+  }
   pages.forEach((p, n) => { const s = p.querySelector('.pno'); if (s) s.textContent = n; });
   cover.classList.remove('active');
 
